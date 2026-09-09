@@ -20,7 +20,7 @@ AgileWorkerAPI.prototype = {
 
 	ImportDataFromAttachments: function(vBacklogItem)
 	{
-		return ImportDataFromAttachments(vBacklogItem);
+		return ImportDataFromAttachments(vBacklogItm);
 	},
 
     type: 'AgileWorkerAPI'
@@ -29,14 +29,24 @@ AgileWorkerAPI.prototype = {
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2025-03-04 20:14:48</sys_created_on>
         <sys_id>a29ab7ca2bcc2610e159fe9ece91bff1</sys_id>
-        <sys_mod_count>4</sys_mod_count>
+        <sys_mod_count>5</sys_mod_count>
         <sys_name>AgileWorkerAPI</sys_name>
         <sys_package display_value="Agile" source="x_snc_agile">65135483db774510b652edb3059619c8</sys_package>
         <sys_policy/>
         <sys_scope display_value="Agile">65135483db774510b652edb3059619c8</sys_scope>
         <sys_update_name>sys_script_include_a29ab7ca2bcc2610e159fe9ece91bff1</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2025-03-14 18:33:33</sys_updated_on>
-        <x_snc_devtools_sys_ui_script/>
+        <sys_updated_on>2026-09-08 09:06:35</sys_updated_on>
     </sys_script_include>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>a29ab7ca2bcc2610e159fe9ece91bff1</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-09-08 09:08:59</sys_created_on>
+        <sys_id>a3d995009397c31029f372918bba10aa</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-09-08 09:08:59</sys_updated_on>
+        <table>sys_script_include</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
 </record_update>
