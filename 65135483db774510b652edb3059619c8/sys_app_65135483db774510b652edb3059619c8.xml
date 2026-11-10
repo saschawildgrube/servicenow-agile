@@ -23,6 +23,7 @@
         <scope>x_snc_agile</scope>
         <scoped_administration>false</scoped_administration>
         <short_description>Manage agile software projects and deployments</short_description>
+        <sn_managed>false</sn_managed>
         <source>x_snc_agile</source>
         <store_correlation_id/>
         <store_url/>

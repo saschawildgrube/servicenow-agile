@@ -6,6 +6,7 @@
         <package_class>sys_app</package_class>
         <reason/>
         <repo_url>https://github.com/saschawildgrube/servicenow-devtools.git</repo_url>
+        <source/>
         <sys_class_name>x_snc_devtools_dependency</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2023-02-07 15:29:30</sys_created_on>
