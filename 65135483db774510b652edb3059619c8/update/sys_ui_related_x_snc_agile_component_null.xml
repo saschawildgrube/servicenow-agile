@@ -2,6 +2,7 @@
     <sys_ui_related sys_domain="global" table="x_snc_agile_component" version="2" view="">
         <sys_ui_related_list_entry action="INSERT_OR_UPDATE">
             <filter/>
+            <group_by_field/>
             <list_id display_value="Component - Default view" name="x_snc_agile_component" related_list="NULL" sys_domain="global" view="Default view">d5e17907dbb38510b652edb305961934</list_id>
             <order_by/>
             <position>0</position>
@@ -16,6 +17,7 @@
         </sys_ui_related_list_entry>
         <sys_ui_related_list_entry action="INSERT_OR_UPDATE">
             <filter/>
+            <group_by_field/>
             <list_id display_value="Component - Default view" name="x_snc_agile_component" related_list="NULL" sys_domain="global" view="Default view">d5e17907dbb38510b652edb305961934</list_id>
             <order_by/>
             <position>1</position>
