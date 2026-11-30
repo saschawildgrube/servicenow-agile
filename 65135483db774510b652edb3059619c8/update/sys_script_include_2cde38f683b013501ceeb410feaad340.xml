@@ -12,15 +12,86 @@
         <script><![CDATA[function BacklogItemDependenciesGetMermaidGantt(backlog_item)
 {
 	var IsObject = x_snc_devtools.IsObject;
-	
-	if (IsObject(backlog_item) == false)
+	var GetValue = x_snc_devtools.GetValue;
+	var GetArrayValue = x_snc_devtools.GetArrayValue;
+	var GetStringValue = x_snc_devtools.GetStringValue;
+	var IsValidSysId = x_snc_devtools.IsValidSysId;
+
+	var today = new GlideDate();
+	var strStartDate = today.getValue();
+	var aLines = ['gantt', '    dateFormat YYYY-MM-DD'];
+	var oVisiting = {};
+	var oRendered = {};
+
+	function RenderTask(item)
+	{
+		if (IsObject(item) == false || GetValue(item, 'circular_dependency') == true)
+		{
+			return false;
+		}
+
+		var strSysId = GetStringValue(GetValue(item, 'sys_id'));
+		if (IsValidSysId(strSysId) == false)
+		{
+			return false;
+		}
+		var strTaskId = 'task_' + strSysId.toLowerCase();
+
+		if (oVisiting[strTaskId])
+		{
+			return false;
+		}
+		if (oRendered[strTaskId])
+		{
+			return strTaskId;
+		}
+
+		oVisiting[strTaskId] = true;
+		var aRequiredItems = GetArrayValue(GetValue(item, '_required_backlog_items'));
+		var aRequiredTaskIds = [];
+		for (var nItem = 0; nItem < aRequiredItems.length; nItem++)
+		{
+			var strRequiredTaskId = RenderTask(aRequiredItems[nItem]);
+			if (strRequiredTaskId === false)
+			{
+				return false;
+			}
+			if (aRequiredTaskIds.indexOf(strRequiredTaskId) == -1)
+			{
+				aRequiredTaskIds.push(strRequiredTaskId);
+			}
+		}
+
+		var strLabel = GetStringValue(GetValue(item, 'display'));
+		if (strLabel == '')
+		{
+			strLabel = GetStringValue(GetValue(item, 'short_description'));
+		}
+		strLabel = strLabel.replace(/[:;#<>\s]+|%{2,}/g, ' ');
+		strLabel = strLabel.trim();
+		if (strLabel == '')
+		{
+			strLabel = 'Backlog item ' + strSysId;
+		}
+
+		// Prefix labels so Mermaid cannot interpret item text as a Gantt directive.
+		var strStart = strStartDate;
+		if (aRequiredTaskIds.length > 0)
+		{
+			strStart = 'after ' + aRequiredTaskIds.join(' ');
+		}
+		aLines.push('    Item ' + strLabel + ' : ' + strTaskId + ', ' + strStart + ', 1d');
+
+		delete oVisiting[strTaskId];
+		oRendered[strTaskId] = true;
+		return strTaskId;
+	}
+
+	if (RenderTask(backlog_item) === false)
 	{
 		return false;
 	}
-
-	var strCode = '';
-	// TODO Render the backlog item dependency tree into a Mermaid Gantt Chart
-	return strCode;
+	return aLines.join('\n') + '\n';
 }]]></script>
         <sys_class_name>sys_script_include</sys_class_name>
         <sys_created_by>admin</sys_created_by>
