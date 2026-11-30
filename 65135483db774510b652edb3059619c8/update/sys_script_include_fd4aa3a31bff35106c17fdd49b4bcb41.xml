@@ -44,7 +44,7 @@
 			strHtml += HtmlRenderValue(strMermaid);
 		}
 
-		strHtml =+ HtmlRenderMermaid(strMermaid);
+		strHtml += HtmlRenderMermaid(strMermaid);
 	}
 	else
 	{
