@@ -32,6 +32,11 @@
 	strHtml += HtmlRenderTabNavigation(
 		[
 			{
+				id: 'gantt',
+				text: 'Gantt',
+				url: '?backlogitem='+strBacklogItem+'&mode=gantt'+'&maxlevel='+nMaxLevel
+			},
+			{
 				id: 'topdown',
 				text: 'Project Structure Plan',
 				url: '?backlogitem='+strBacklogItem+'&mode=topdown'+'&maxlevel='+nMaxLevel

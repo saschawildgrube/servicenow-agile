@@ -155,20 +155,35 @@
 		nMaxLevel = 2;
 	}
 
-	var aNodes = [
-			GetNodeFromBacklogItem(backlogitem,bSkipDuplicates,bSkipInactive,nMaxLevel,0)
-		];
-
-	if (strMode == 'map')
+	if (strMode == 'gantt')
 	{
-		strHtml += HtmlRenderProcessMap(aNodes,0);
+		var strMermaidCode = BacklogItemDependenciesGetMermaidGantt(backlogitem);
+		if (strMermaidCode === false)
+		{
+			strHtml += HtmlRenderError('Could not schedule the backlog item dependencies. Check for circular dependencies or invalid backlog items.');
+		}
+		else
+		{
+			var HtmlRenderMermaid = x_snc_devtools.HtmlRenderMermaid;
+			strHtml += HtmlRenderMermaid(strMermaidCode);
+		}
 	}
 	else
 	{
-		strHtml += HtmlRenderTree(aNodes,0,bBottomUp);
+		var aNodes = [
+				GetNodeFromBacklogItem(backlogitem,bSkipDuplicates,bSkipInactive,nMaxLevel,0)
+			];
+
+		if (strMode == 'map')
+		{
+			strHtml += HtmlRenderProcessMap(aNodes,0);
+		}
+		else
+		{
+			strHtml += HtmlRenderTree(aNodes,0,bBottomUp);
+		}
 	}
 
-	
 	if (AppGetProperty('logging.verbosity') == 'debug')
 	{
 		strHtml += HtmlRenderValue(backlogitem);
