@@ -17,9 +17,15 @@
 	var GetStringValue = x_snc_devtools.GetStringValue;
 	var IsValidSysId = x_snc_devtools.IsValidSysId;
 
-	var today = new GlideDate();
-	var strStartDate = today.getValue();
-	var aLines = ['gantt', '    dateFormat YYYY-MM-DD'];
+	// Mermaid needs a date anchor and durations to lay out the dependency order.
+	var strStartDate = '2000-01-03';
+	// A zero-width space gives Mermaid a nonempty format with no visible labels.
+	var aLines = [
+		'gantt',
+		'    dateFormat YYYY-MM-DD',
+		'    axisFormat \u200B',
+		'    todayMarker off'
+	];
 	var oVisiting = {};
 	var oRendered = {};
 
