@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_snc_agile.BacklogItemDependenciesGetMermaidGantt</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description>Renders the Mermaid code to render the given Backlog Item dependency tree as a Gantt Chart.</description>
+        <mobile_callable>false</mobile_callable>
+        <name>BacklogItemDependenciesGetMermaidGantt</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[function BacklogItemDependenciesGetMermaidGantt(backlog_item)
+{
+	var IsObject = x_snc_devtools.IsObject;
+	var GetValue = x_snc_devtools.GetValue;
+	var GetArrayValue = x_snc_devtools.GetArrayValue;
+	var GetStringValue = x_snc_devtools.GetStringValue;
+	var IsValidSysId = x_snc_devtools.IsValidSysId;
+
+	// Mermaid needs a date anchor and durations to lay out the dependency order.
+	var strStartDate = '2000-01-03';
+	// A zero-width space gives Mermaid a nonempty format with no visible labels.
+	var aLines = [
+		'gantt',
+		'    dateFormat YYYY-MM-DD',
+		'    axisFormat \u200B',
+		'    todayMarker off'
+	];
+	var oVisiting = {};
+	var oRendered = {};
+
+	function RenderTask(item)
+	{
+		if (IsObject(item) == false || GetValue(item, 'circular_dependency') == true)
+		{
+			return false;
+		}
+
+		var strSysId = GetStringValue(GetValue(item, 'sys_id'));
+		if (IsValidSysId(strSysId) == false)
+		{
+			return false;
+		}
+		var strTaskId = 'task_' + strSysId.toLowerCase();
+
+		if (oVisiting[strTaskId])
+		{
+			return false;
+		}
+		if (oRendered[strTaskId])
+		{
+			return strTaskId;
+		}
+
+		oVisiting[strTaskId] = true;
+		var aRequiredItems = GetArrayValue(GetValue(item, '_required_backlog_items'));
+		var aRequiredTaskIds = [];
+		for (var nItem = 0; nItem < aRequiredItems.length; nItem++)
+		{
+			var strRequiredTaskId = RenderTask(aRequiredItems[nItem]);
+			if (strRequiredTaskId === false)
+			{
+				return false;
+			}
+			if (aRequiredTaskIds.indexOf(strRequiredTaskId) == -1)
+			{
+				aRequiredTaskIds.push(strRequiredTaskId);
+			}
+		}
+		strLabel = GetStringValue(GetValue(item, 'short_description'));
+		strLabel = strLabel.replace(/[:;#<>\s]+|%{2,}/g, ' ');
+		strLabel = strLabel.trim();
+		if (strLabel == '')
+		{
+			strLabel = GetStringValue(GetValue(item, 'number'));
+		}
+
+		// Prefix labels so Mermaid cannot interpret item text as a Gantt directive.
+		var strStart = strStartDate;
+		if (aRequiredTaskIds.length > 0)
+		{
+			strStart = 'after ' + aRequiredTaskIds.join(' ');
+		}
+		aLines.push('    ' + strLabel + ' : ' + strTaskId + ', ' + strStart + ', 1d');
+
+		delete oVisiting[strTaskId];
+		oRendered[strTaskId] = true;
+		return strTaskId;
+	}
+
+	if (RenderTask(backlog_item) === false)
+	{
+		return false;
+	}
+	return aLines.join('\n') + '\n';
+}]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-30 09:49:53</sys_created_on>
+        <sys_id>2cde38f683b013501ceeb410feaad340</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_name>BacklogItemDependenciesGetMermaidGantt</sys_name>
+        <sys_package display_value="Agile" source="x_snc_agile">65135483db774510b652edb3059619c8</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Agile">65135483db774510b652edb3059619c8</sys_scope>
+        <sys_update_name>sys_script_include_2cde38f683b013501ceeb410feaad340</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-30 10:36:13</sys_updated_on>
+        <x_snc_devtools_sys_ui_script/>
+    </sys_script_include>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>2cde38f683b013501ceeb410feaad340</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-11-30 09:49:50</sys_created_on>
+        <sys_id>432ff8f683b013501ceeb410feaad3c1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-11-30 09:49:50</sys_updated_on>
+        <table>sys_script_include</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

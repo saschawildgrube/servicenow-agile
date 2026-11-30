@@ -21,153 +21,167 @@
 	var GetStringValue = x_snc_devtools.GetStringValue;
 	var ArrayValueExists = x_snc_devtools.ArrayValueExists;
 	var IsValidUrl = x_snc_devtools.IsValidUrl;
+	var HtmlRenderMermaid = x_snc_devtools.HtmlRenderMermaid;
 	
-	var grBacklogItem =  GetRecord('x_snc_agile_backlog_item',vBacklogItem);
+	var grBacklogItem =  GetBacklogItemRecord(vBacklogItem);
 	if (IsValidRecord(grBacklogItem) == false)
 	{
 		return HtmlRenderError('Could not identify the backlog item.');
 	}
 
 	var strHtml = '';
-	
-	
+		
 	var backlogitem = GetBacklogItemDependencies(grBacklogItem);
 	
-	var aNodes = [];
-	var aItems = [];
-
-	function GetNodeFromBacklogItem(backlogitem,bSkipDuplicates,bSkipInactive,nMaxLevel,nLevel)
-	{
-		var IsObject = x_snc_devtools.IsObject;
-		var GetValue = x_snc_devtools.GetValue;
-		var GetArrayValue = x_snc_devtools.GetArrayValue;
-		var HtmlRenderLink = x_snc_devtools.HtmlRenderLink;
-		var HtmlRenderIcon = x_snc_devtools.HtmlRenderIcon;
-		var GetInstanceRecordUrl = x_snc_devtools.GetInstanceRecordUrl;
-		var GetBoolValue = x_snc_devtools.GetBoolValue;
-		var HtmlRenderError = x_snc_devtools.HtmlRenderError;
-		var GetUserRecord = x_snc_devtools.GetUserRecord;
-		var GetInstanceListUrl = x_snc_devtools.GetInstanceListUrl;
-				
-		if (IsObject(backlogitem) == false)
-		{
-			return [];
-		}
-		if (bSkipInactive == true && backlogitem.active == false)
-		{
-			return [];
-		}
-		if (bSkipDuplicates == true && ArrayValueExists(aItems,backlogitem.sys_id))
-		{
-			return [];
-		}
-		if (nMaxLevel > 0)
-		{
-			if (nLevel > nMaxLevel)
-			{
-				return [];
-			}
-		}
-
-		aItems.push(backlogitem.sys_id);
-
-		var node = {};
-		
-		var strContent = '';
-					
-		var strUrl = GetInstanceRecordUrl('x_snc_agile_backlog_item',backlogitem.sys_id);
-		var strDisplay = backlogitem.display;
-		if (bShowItemNumber == false && bShowItemStatus == false)
-		{
-			strDisplay = '';
-			if (bShowItemNumber == true)
-			{
-				strDisplay = backlogitem.number + ' ';
-			}
-			if (bShowItemStatus == true)
-			{
-				strDisplay += backlogitem.status + ' ';
-			}
-			strDisplay += backlogitem.short_description;
-
-		}
-		strContent += HtmlRenderLink(strUrl,strDisplay,true); 
-		if (bShowAssignedUser == true && IsValidSysId(backlogitem.assigned_to))
-		{
-			var strUrl = GetInstanceListUrl(
-				'x_snc_agile_backlog_item',
-				'',
-				'active=true^assigned_to='+backlogitem.assigned_to,
-				0);
-			var grUser = GetUserRecord(backlogitem.assigned_to);
-			strContent += ' - ' + HtmlRenderLink(strUrl,grUser.getDisplayValue(),true) + '';
-		}
-		if (IsValidUrl(backlogitem.external_reference_url) == true)
-		{
-			strContent += ' - ' + HtmlRenderLink(
-				backlogitem.external_reference_url,
-				HtmlRenderIcon('external-link'),
-				true);
-		}
-
-		if (GetBoolValue(GetValue(backlogitem,'circular_dependency')) == true)
-		{
-			strContent += 
-				'<br/><span style="color: red; font-weight: bold">CIRCULAR DEPENDENCY DETECTED!<br/>A circular dependency might have been created by mistake OR it points to a real problem in the solution design. A circular dependency indicates that two individuals (or teams) are waiting for each other to do their part first before the other can start. The involved individuals or teams shoud have a conversation with each other rather sooner than later!</span>';
-		}		
-		
-		
-		node['content'] = strContent;
-		var aRBIs = GetArrayValue(GetValue(backlogitem,'_required_backlog_items'));
-		var aNodes = [];
-		for (var nRBI = 0; nRBI < aRBIs.length; nRBI++)
-		{
-			aNodes.push(
-				GetNodeFromBacklogItem(
-					aRBIs[nRBI],
-					bSkipDuplicates,
-					bSkipInactive,
-					nMaxLevel,
-					nLevel+1));
-		}
-		node['_nodes'] = aNodes;
-		return node;
-	}
-	
 	strMode = GetStringValue(strMode);
-	var bBottomUp = false;
-	var bSkipDuplicates = false;
-	var bSkipInactive = false;
-	var bShowAssignedUser = false;
-	var bShowItemNumber = true;
-	var bShowItemStatus = true;
-	if (strMode == 'bottomup')
-	{
-		bBottomUp = true;
-		bSkipDuplicates = true;
-		bSkipInactive = true;
-		bShowAssignedUser = true;
-	}
-	if (strMode == 'map')
-	{
-		bShowItemNumber = false;
-		bShowItemStatus = false;
-		nMaxLevel = 2;
-	}
 
-	var aNodes = [
-			GetNodeFromBacklogItem(backlogitem,bSkipDuplicates,bSkipInactive,nMaxLevel,0)
-		];
-
-	if (strMode == 'map')
+	if (strMode == 'gantt')
 	{
-		strHtml += HtmlRenderProcessMap(aNodes,0);
+		var strMermaid = BacklogItemDependenciesGetMermaidGantt(backlogitem);
+		strHtml += HtmlRenderMermaid(strMermaid);
+
+		if (AppGetProperty('logging.verbosity') == 'debug')
+		{
+			strHtml += HtmlRenderValue(strMermaid);
+		}
 	}
 	else
 	{
-		strHtml += HtmlRenderTree(aNodes,0,bBottomUp);
-	}
 
+		var aNodes = [];
+		var aItems = [];
+
+		function GetNodeFromBacklogItem(backlogitem,bSkipDuplicates,bSkipInactive,nMaxLevel,nLevel)
+		{
+			var IsObject = x_snc_devtools.IsObject;
+			var GetValue = x_snc_devtools.GetValue;
+			var GetArrayValue = x_snc_devtools.GetArrayValue;
+			var HtmlRenderLink = x_snc_devtools.HtmlRenderLink;
+			var HtmlRenderIcon = x_snc_devtools.HtmlRenderIcon;
+			var GetInstanceRecordUrl = x_snc_devtools.GetInstanceRecordUrl;
+			var GetBoolValue = x_snc_devtools.GetBoolValue;
+			var HtmlRenderError = x_snc_devtools.HtmlRenderError;
+			var GetUserRecord = x_snc_devtools.GetUserRecord;
+			var GetInstanceListUrl = x_snc_devtools.GetInstanceListUrl;
+					
+			if (IsObject(backlogitem) == false)
+			{
+				return [];
+			}
+			if (bSkipInactive == true && backlogitem.active == false)
+			{
+				return [];
+			}
+			if (bSkipDuplicates == true && ArrayValueExists(aItems,backlogitem.sys_id))
+			{
+				return [];
+			}
+			if (nMaxLevel > 0)
+			{
+				if (nLevel > nMaxLevel)
+				{
+					return [];
+				}
+			}
+
+			aItems.push(backlogitem.sys_id);
+
+			var node = {};
+			
+			var strContent = '';
+						
+			var strUrl = GetInstanceRecordUrl('x_snc_agile_backlog_item',backlogitem.sys_id);
+			var strDisplay = backlogitem.display;
+			if (bShowItemNumber == false && bShowItemStatus == false)
+			{
+				strDisplay = '';
+				if (bShowItemNumber == true)
+				{
+					strDisplay = backlogitem.number + ' ';
+				}
+				if (bShowItemStatus == true)
+				{
+					strDisplay += backlogitem.status + ' ';
+				}
+				strDisplay += backlogitem.short_description;
+
+			}
+			strContent += HtmlRenderLink(strUrl,strDisplay,true); 
+			if (bShowAssignedUser == true && IsValidSysId(backlogitem.assigned_to))
+			{
+				var strUrl = GetInstanceListUrl(
+					'x_snc_agile_backlog_item',
+					'',
+					'active=true^assigned_to='+backlogitem.assigned_to,
+					0);
+				var grUser = GetUserRecord(backlogitem.assigned_to);
+				strContent += ' - ' + HtmlRenderLink(strUrl,grUser.getDisplayValue(),true) + '';
+			}
+			if (IsValidUrl(backlogitem.external_reference_url) == true)
+			{
+				strContent += ' - ' + HtmlRenderLink(
+					backlogitem.external_reference_url,
+					HtmlRenderIcon('external-link'),
+					true);
+			}
+
+			if (GetBoolValue(GetValue(backlogitem,'circular_dependency')) == true)
+			{
+				strContent += 
+					'<br/><span style="color: red; font-weight: bold">CIRCULAR DEPENDENCY DETECTED!<br/>A circular dependency might have been created by mistake OR it points to a real problem in the solution design. A circular dependency indicates that two individuals (or teams) are waiting for each other to do their part first before the other can start. The involved individuals or teams shoud have a conversation with each other rather sooner than later!</span>';
+			}		
+			
+			
+			node['content'] = strContent;
+			var aRBIs = GetArrayValue(GetValue(backlogitem,'_required_backlog_items'));
+			var aNodes = [];
+			for (var nRBI = 0; nRBI < aRBIs.length; nRBI++)
+			{
+				aNodes.push(
+					GetNodeFromBacklogItem(
+						aRBIs[nRBI],
+						bSkipDuplicates,
+						bSkipInactive,
+						nMaxLevel,
+						nLevel+1));
+			}
+			node['_nodes'] = aNodes;
+			return node;
+		}
+			
+		var bBottomUp = false;
+		var bSkipDuplicates = false;
+		var bSkipInactive = false;
+		var bShowAssignedUser = false;
+		var bShowItemNumber = true;
+		var bShowItemStatus = true;
+		if (strMode == 'bottomup')
+		{
+			bBottomUp = true;
+			bSkipDuplicates = true;
+			bSkipInactive = true;
+			bShowAssignedUser = true;
+		}
+		if (strMode == 'map')
+		{
+			bShowItemNumber = false;
+			bShowItemStatus = false;
+			nMaxLevel = 2;
+		}
+
+		var aNodes = [
+				GetNodeFromBacklogItem(backlogitem,bSkipDuplicates,bSkipInactive,nMaxLevel,0)
+			];
+
+		if (strMode == 'map')
+		{
+			strHtml += HtmlRenderProcessMap(aNodes,0);
+		}
+		else
+		{
+			strHtml += HtmlRenderTree(aNodes,0,bBottomUp);
+		}
+	}
 	
 	if (AppGetProperty('logging.verbosity') == 'debug')
 	{
@@ -180,14 +194,14 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2024-01-24 08:18:04</sys_created_on>
         <sys_id>fd4aa3a31bff35106c17fdd49b4bcb41</sys_id>
-        <sys_mod_count>47</sys_mod_count>
+        <sys_mod_count>53</sys_mod_count>
         <sys_name>HtmlRenderBacklogItemDependencies</sys_name>
         <sys_package display_value="Agile" source="x_snc_agile">65135483db774510b652edb3059619c8</sys_package>
         <sys_policy/>
         <sys_scope display_value="Agile">65135483db774510b652edb3059619c8</sys_scope>
         <sys_update_name>sys_script_include_fd4aa3a31bff35106c17fdd49b4bcb41</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-02-19 20:33:30</sys_updated_on>
+        <sys_updated_on>2026-11-30 10:39:12</sys_updated_on>
         <x_snc_devtools_sys_ui_script/>
     </sys_script_include>
     <sys_es_latest_script action="INSERT_OR_UPDATE">

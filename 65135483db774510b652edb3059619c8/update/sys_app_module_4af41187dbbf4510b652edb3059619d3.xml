@@ -21,6 +21,8 @@
         <report/>
         <require_confirmation>false</require_confirmation>
         <roles>x_snc_agile.agilist</roles>
+        <route/>
+        <screen/>
         <sys_class_name>sys_app_module</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-06-04 19:32:08</sys_created_on>
@@ -39,6 +41,7 @@
         <timeline_page/>
         <title>Review in PROD</title>
         <uncancelable>false</uncancelable>
+        <ux_list/>
         <view_name/>
         <window_name/>
     </sys_app_module>
